@@ -21,6 +21,36 @@ To keep your own copy, place the SVG in your profile repository and use `./asset
 
 Use the filename `mysticflow-static.svg` in either path for the still version. SVG viewers and image proxies can suppress SMIL or embedded image data. The animated and still SVGs were tested through HTML image elements in Chromium and Firefox. GitHub's live profile rendering has not been verified. The static fallback also uses embedded image data. If a renderer blocks that data, generate a static vector SVG with `--mode vector --animation-intensity 0`.
 
+## Use MysticFlow in a GitHub Actions workflow
+
+The MysticFlow Action generates animated and static SVGs in the calling repository.
+
+```yaml
+name: Generate profile wallpaper
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "24 3 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  wallpaper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: 0x5t4l1n/MysticFlow@v1
+        with:
+          seed: "42"
+          creatures: "20"
+          fireflies: "50"
+          theme: moonlight
+          commit: "true"
+```
+
+The action writes `assets/mysticflow.svg` and `assets/mysticflow-static.svg` by default. Set `commit: "false"` to leave generated files in the workflow workspace without creating a commit. Inputs also support custom dimensions, theme, seed, mode, and output paths.
+
 ## Generate the artwork
 
 Go 1.23 or later is required. The generator uses the standard library and reads both bundled references from the executable.

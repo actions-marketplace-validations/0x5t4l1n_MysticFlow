@@ -1,0 +1,92 @@
+name: MysticFlow Wallpaper
+author: 0x5t4l1n
+description: Generate an animated moonlit valley SVG wallpaper for GitHub profile READMEs
+branding:
+  icon: image
+  color: blue
+inputs:
+  width:
+    description: Output width in pixels
+    required: false
+    default: "1920"
+  height:
+    description: Output height in pixels
+    required: false
+    default: "1080"
+  seed:
+    description: Deterministic artwork seed
+    required: false
+    default: "42"
+  creatures:
+    description: Number of magical creatures
+    required: false
+    default: "20"
+  fireflies:
+    description: Number of fireflies
+    required: false
+    default: "50"
+  theme:
+    description: moonlight or emerald
+    required: false
+    default: moonlight
+  mode:
+    description: hybrid or vector
+    required: false
+    default: hybrid
+  output:
+    description: Animated SVG output path
+    required: false
+    default: assets/mysticflow.svg
+  static-output:
+    description: Static SVG output path
+    required: false
+    default: assets/mysticflow-static.svg
+  commit:
+    description: Commit generated SVG files to the current repository
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache: false
+    - name: Generate wallpaper
+      shell: bash
+      env:
+        INPUT_WIDTH: ${{ inputs.width }}
+        INPUT_HEIGHT: ${{ inputs.height }}
+        INPUT_SEED: ${{ inputs.seed }}
+        INPUT_CREATURES: ${{ inputs.creatures }}
+        INPUT_FIREFLIES: ${{ inputs.fireflies }}
+        INPUT_THEME: ${{ inputs.theme }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_STATIC_OUTPUT: ${{ inputs.static-output }}
+      run: |
+        go run "${{ github.action_path }}" \
+          --width "$INPUT_WIDTH" \
+          --height "$INPUT_HEIGHT" \
+          --seed "$INPUT_SEED" \
+          --creatures "$INPUT_CREATURES" \
+          --fireflies "$INPUT_FIREFLIES" \
+          --theme "$INPUT_THEME" \
+          --mode "$INPUT_MODE" \
+          --output "$INPUT_OUTPUT" \
+          --static-output "$INPUT_STATIC_OUTPUT"
+    - name: Commit generated wallpaper
+      if: inputs.commit == 'true'
+      shell: bash
+      env:
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_STATIC_OUTPUT: ${{ inputs.static-output }}
+      run: |
+        git add -- "$INPUT_OUTPUT" "$INPUT_STATIC_OUTPUT"
+        if git diff --cached --quiet; then
+          echo "Generated artwork is unchanged."
+          exit 0
+        fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -m "Update MysticFlow wallpaper"
