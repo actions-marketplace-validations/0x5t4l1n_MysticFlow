@@ -1,0 +1,30 @@
+name: Generate MysticFlow
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '24 3 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: mysticflow-generate-${{ github.ref }}
+jobs:
+  generate:
+    if: github.event_name == 'workflow_dispatch' || vars.MYSTICFLOW_DAILY == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: make check generate
+      - name: Update artwork when changed
+        run: |
+          git add assets/mysticflow.svg assets/mysticflow-static.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Regenerate MysticFlow wallpaper'
+          git push
